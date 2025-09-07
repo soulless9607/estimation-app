@@ -221,7 +221,6 @@ export default defineComponent({
         console.error('Error in fetchData:', error)
         store.dispatch('handleError', error)
         
-        // Show error message
         const errorMessage = error instanceof Error ? error.message : 'Failed to fetch project data'
         showMessage(errorMessage, 'danger')
       } finally {
@@ -231,7 +230,6 @@ export default defineComponent({
     
     // Call fetchData when component mounts
     onMounted(() => {
-      // Load data from GraphQL
       fetchData()
     })
     
@@ -294,9 +292,7 @@ export default defineComponent({
       
       try {
         await deleteProjectMutation({
-          variables: {
-            id: projectToDelete.value.id
-          }
+          id: projectToDelete.value.id
         })
         
         // Update local store after successful deletion

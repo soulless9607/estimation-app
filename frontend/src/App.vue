@@ -77,8 +77,9 @@ export default defineComponent({
   color: #2c3e50;
   
   .main-container {
-    padding-top: 80px;
+    padding-top: 100px;
     padding-bottom: 40px;
+    background-color: #fff;
   }
   
   h1, h2, h3 {

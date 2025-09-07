@@ -1,0 +1,76 @@
+// NavBar.scss - Styles for the navigation bar component
+
+.navbar {
+  margin-bottom: 2rem;
+}
+
+.custom-navbar {
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: #f0f0f0 !important;
+  padding: 0.5rem 0;
+  
+  /* Override any bootstrap dot styling */
+  .nav-item:before,
+  .nav-item:after,
+  .nav-link:before,
+  .nav-link:after {
+    content: none !important;
+    display: none !important;
+  }
+  
+  .navbar-content {
+    display: flex;
+    align-items: center;
+  }
+  
+  .navbar-brand {
+    padding: 0;
+    margin-right: 2rem;
+  }
+  
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    
+    &::before,
+    &::after {
+      display: none !important;
+    }
+    
+    .nav-item::before,
+    .nav-item::after {
+      display: none !important;
+      content: none !important;
+    }
+  }
+  
+  .nav-link {
+    color: #333 !important;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    margin-right: 0.5rem;
+    position: relative;
+    
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+    }
+    
+    &.active {
+      color: #000 !important;
+      font-weight: 600;
+    }
+  }
+  
+  .logo-image {
+    height: 60px; 
+    width: auto;
+    margin: 0.25rem 0;
+  }
+  
+  .nav-link:hover {
+    color: #555 !important;
+  }
+}
