@@ -635,26 +635,40 @@ export default defineComponent({
         
         if (!isFormValid.value) return
         
-        await createItemMutation({
-          item: {
-            id: uuidv4(),
-            project_id: props.id,
-            description: newItem.description,
-            category: newItem.category,
-            quantity: Number(newItem.quantity),
-            unit_cost: Number(newItem.unit_cost),
-            tax_rate: Number(newItem.tax_rate),
-            margin: Number(newItem.margin),
-            contingency: Number(newItem.contingency)
-          }
-        })
+        // Create new item with a UUID
+        const newItemId = uuidv4();
+        const newItemObj = {
+          id: newItemId,
+          project_id: props.id,
+          description: newItem.description,
+          category: newItem.category,
+          quantity: Number(newItem.quantity),
+          unit_cost: Number(newItem.unit_cost),
+          tax_rate: Number(newItem.tax_rate),
+          margin: Number(newItem.margin),
+          contingency: Number(newItem.contingency)
+        };
         
-        // Refresh data
-        await refetchData()
+        // Send mutation to GraphQL server
+        await createItemMutation({
+          item: newItemObj
+        });
+        
+        // Update local state immediately for instant UI update
+        if (project.value && Array.isArray(project.value.estimate_items)) {
+          // Add new item to the current project's items
+          store.commit('SET_CURRENT_PROJECT', {
+            ...project.value,
+            estimate_items: [...project.value.estimate_items, newItemObj]
+          });
+        }
         
         // Reset form and hide modal
-        resetForm()
-        showAddItemModal.value = false
+        resetForm();
+        showAddItemModal.value = false;
+        refetchData().catch(refetchError => {
+          console.error('Error refetching data after adding item:', refetchError);
+        });
       } catch (error) {
         store.dispatch('handleError', error)
       }
@@ -747,10 +761,8 @@ export default defineComponent({
           id: itemToDelete.value.id
         })
         
-        // Refresh data
         await refetchData()
         
-        // Reset state
         showDeleteItemModal.value = false
         itemToDelete.value = null
       } catch (error) {

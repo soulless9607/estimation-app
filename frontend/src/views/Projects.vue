@@ -14,7 +14,7 @@
           @click="fetchData" 
           :disabled="loading"
           title="Refresh data"
-          class="d-flex align-items-center action-button"
+          class="d-flex align-items-center action-button ml-2"
         >
           <i class="fas fa-sync-alt action-icon" :class="{ 'fa-spin': loading }"></i>
         </b-button>
