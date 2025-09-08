@@ -105,29 +105,6 @@ Credenciales:
 
 La aplicación está configurada para trabajar con JWT para autenticación, aunque no está implementada en el frontend actual.
 
-### Generar un token JWT para pruebas
-
-Puedes generar un token JWT para probar la autenticación usando herramientas online como [jwt.io](https://jwt.io/).
-
-1. Ve a [jwt.io](https://jwt.io/)
-2. En el payload, incluye:
-   ```json
-   {
-     "sub": "user-id",
-     "name": "Test User",
-     "iat": 1516239022,
-     "https://hasura.io/jwt/claims": {
-       "x-hasura-allowed-roles": ["user", "admin"],
-       "x-hasura-default-role": "user",
-       "x-hasura-user-id": "user-id"
-     }
-   }
-   ```
-3. Usa la clave secreta JWT que definiste en tu `.env` (JWT_SECRET)
-4. El token generado se puede usar en los encabezados HTTP como:
-   ```
-   Authorization: Bearer <tu-token-jwt>
-   ```
 
 ## Configuración de permisos en Hasura
 
