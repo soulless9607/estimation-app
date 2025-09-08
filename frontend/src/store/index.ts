@@ -147,14 +147,17 @@ export default createStore<RootState>({
     },
     
     ADD_PROJECT(state: RootState, project: Project) {
-      state.projects.list.push(project)
+      // Create a new array instead of modifying the existing one
+      state.projects.list = [...state.projects.list, project]
     },
     
     UPDATE_PROJECT(state: RootState, project: Project) {
-      const index = state.projects.list.findIndex((p: Project) => p.id === project.id)
-      if (index !== -1) {
-        state.projects.list.splice(index, 1, project)
-      }
+      // Create a new array with the updated project
+      state.projects.list = state.projects.list.map((p: Project) => 
+        p.id === project.id ? project : p
+      )
+      
+      // Update the current project if it's the one being updated
       if (state.projects.current?.id === project.id) {
         state.projects.current = project
       }

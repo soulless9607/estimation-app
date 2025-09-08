@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, reactive, onMounted, watch } from 'vue'
+import { defineComponent, computed, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useI18n } from 'vue-i18n'
@@ -160,6 +160,46 @@ export default defineComponent({
       projectLoading.value || createLoading.value || updateLoading.value
     )
     
+    // Show a custom alert
+    const showAlert = (message: string, type: 'success' | 'danger' = 'success') => {
+      // Log for debugging
+      console.log('Showing alert:', { message, type })
+      
+      // Remove any existing alerts
+      const existingAlerts = document.querySelectorAll('.custom-alert')
+      existingAlerts.forEach(alert => {
+        document.body.removeChild(alert)
+      })
+      
+      // Create a custom alert element
+      const alertDiv = document.createElement('div')
+      alertDiv.className = `custom-alert alert alert-${type}`
+      alertDiv.id = `alert-${type}-${Date.now()}`
+      
+      const title = type === 'success' ? t('messages.success') : t('messages.error')
+      
+      alertDiv.innerHTML = `
+        <div class="alert-content">
+          <strong>${title}</strong>
+          <p>${message}</p>
+        </div>
+      `
+      document.body.appendChild(alertDiv)
+      
+      // Display animation
+      setTimeout(() => {
+        alertDiv.classList.add('show')
+      }, 10)
+      
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        alertDiv.classList.remove('show')
+        setTimeout(() => {
+          document.body.removeChild(alertDiv)
+        }, 300)
+      }, 5000)
+    }
+    
     // Form submission
     const submitForm = async () => {
       // Validate all fields
@@ -184,6 +224,10 @@ export default defineComponent({
             // Update store
             store.commit('UPDATE_PROJECT', result.data.update_projects_by_pk)
             
+            // Show success message
+            const message = t('projects.updateSuccess', { name: form.name })
+            showAlert(message, 'success')
+            
             // Navigate back to project detail
             router.push(`/projects/${props.id}`)
           }
@@ -203,12 +247,23 @@ export default defineComponent({
             // Add to store
             store.commit('ADD_PROJECT', result.data.insert_projects_one)
             
+            // Show success message
+            const message = t('projects.createSuccess', { name: form.name })
+            showAlert(message, 'success')
+            
             // Navigate to project detail
             router.push(`/projects/${result.data.insert_projects_one.id}`)
           }
         }
       } catch (error) {
+        // Log the detailed error for developers
+        console.error('Project form error:', error)
+        
+        // Dispatch to store for global error handling
         store.dispatch('handleError', error)
+        
+        // Show user-friendly error message
+        showAlert(t('messages.errorOccurred'), 'danger')
       }
     }
     
@@ -230,5 +285,47 @@ export default defineComponent({
 .project-form {
   max-width: 800px;
   margin: 0 auto;
+}
+</style>
+
+<style>
+.custom-alert {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.custom-alert.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Override Bootstrap styles to ensure our colors are applied */
+.custom-alert.alert-success {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
+.custom-alert.alert-danger {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+.alert-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.alert-content strong {
+  margin-bottom: 5px;
 }
 </style>

@@ -167,6 +167,46 @@ export default defineComponent({
       }, 5000)
     }
     
+    // Show a custom toast alert
+    const showToast = (message: string, type: 'success' | 'danger' = 'success') => {
+      // Log for debugging
+      console.log('Showing toast:', { message, type })
+      
+      // Remove any existing alerts
+      const existingAlerts = document.querySelectorAll('.custom-alert')
+      existingAlerts.forEach(alert => {
+        document.body.removeChild(alert)
+      })
+      
+      // Create a custom alert element
+      const alertDiv = document.createElement('div')
+      alertDiv.className = `custom-alert alert alert-${type}`
+      alertDiv.id = `alert-${type}-${Date.now()}`
+      
+      const title = type === 'success' ? t('messages.success') : t('messages.error')
+      
+      alertDiv.innerHTML = `
+        <div class="alert-content">
+          <strong>${title}</strong>
+          <p>${message}</p>
+        </div>
+      `
+      document.body.appendChild(alertDiv)
+      
+      // Display animation
+      setTimeout(() => {
+        alertDiv.classList.add('show')
+      }, 10)
+      
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        alertDiv.classList.remove('show')
+        setTimeout(() => {
+          document.body.removeChild(alertDiv)
+        }, 300)
+      }, 5000)
+    }
+    
     // Table fields
     const fields = computed(() => [
       { key: 'name', label: t('projects.name'), sortable: true },
@@ -295,21 +335,23 @@ export default defineComponent({
           id: projectToDelete.value.id
         })
         
+        // Store the project name before removing it from the store
+        const projectName = projectToDelete.value.name
+        
         // Update local store after successful deletion
         store.commit('DELETE_PROJECT', projectToDelete.value.id)
         
-        // Show success message
-        showMessage(t('messages.deleted'), 'success')
+        // Show toast notification
+        showToast(t('projects.deleteSuccess', { name: projectName }), 'success')
         
         // Refresh data to ensure we have the latest from the server
         fetchData()
       } catch (error) {
         // Handle error
         store.dispatch('handleError', error)
-        showMessage(
-          error instanceof Error ? error.message : 'Failed to delete project',
-          'danger'
-        )
+        
+        // Show error toast
+        showToast(t('messages.errorOccurred'), 'danger')
       }
     }
     
@@ -351,6 +393,7 @@ export default defineComponent({
       fetchData,
       message,
       showMessage,
+      showToast,
       viewProject,
       editProject
     }
@@ -363,5 +406,47 @@ export default defineComponent({
   .table-actions {
     white-space: nowrap;
   }
+}
+</style>
+
+<style>
+.custom-alert {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.custom-alert.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Override Bootstrap styles to ensure our colors are applied */
+.custom-alert.alert-success {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
+.custom-alert.alert-danger {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+.alert-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.alert-content strong {
+  margin-bottom: 5px;
 }
 </style>

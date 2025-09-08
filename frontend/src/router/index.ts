@@ -4,13 +4,12 @@ import type { RouteRecordRaw } from 'vue-router'
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'Home',
-    component: () => import('../views/Home.vue')
+    name: 'Projects',
+    component: () => import('../views/Projects.vue')
   },
   {
     path: '/projects',
-    name: 'Projects',
-    component: () => import('../views/Projects.vue')
+    redirect: '/'
   },
   {
     path: '/projects/new',

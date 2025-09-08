@@ -10,7 +10,7 @@ const es = {
   notFound: {
     title: 'Página no encontrada',
     message: 'La página que estás buscando no existe.',
-    goHome: 'Ir al inicio'
+    goHome: 'Ir a Proyectos'
   },
   projects: {
     title: 'Lista de Proyectos',
@@ -25,7 +25,10 @@ const es = {
     view: 'Ver',
     create: 'Crear Proyecto',
     noProjects: 'No hay proyectos creados',
-    search: 'Buscar proyectos...'
+    search: 'Buscar proyectos...',
+    createSuccess: 'Proyecto {name} creado exitosamente',
+    updateSuccess: 'Proyecto {name} actualizado exitosamente',
+    deleteSuccess: 'Proyecto {name} eliminado exitosamente'
   },
   project: {
     details: 'Detalles del Proyecto',
@@ -82,7 +85,9 @@ const es = {
     confirm: 'Confirmar',
     confirmDelete: '¿Estás seguro de eliminar este elemento?',
     noData: 'No hay datos disponibles',
-    noItems: 'No hay elementos para mostrar'
+    noItems: 'No hay elementos para mostrar',
+    success: 'Éxito',
+    errorOccurred: 'Ha ocurrido un error. Por favor intente nuevamente.'
   },
   currencies: {
     COP: 'Pesos Colombianos',
@@ -101,7 +106,7 @@ const en = {
   notFound: {
     title: 'Page not found',
     message: 'The page you are looking for does not exist.',
-    goHome: 'Go to home'
+    goHome: 'Go to Projects'
   },
   projects: {
     title: 'Projects List',
@@ -116,7 +121,10 @@ const en = {
     search: 'Search projects...',
     view: 'View',
     create: 'Create Project',
-    noProjects: 'No projects created'
+    noProjects: 'No projects created',
+    createSuccess: 'Project {name} created successfully',
+    updateSuccess: 'Project {name} updated successfully',
+    deleteSuccess: 'Project {name} deleted successfully'
   },
   project: {
     details: 'Project Details',
@@ -173,7 +181,9 @@ const en = {
     confirm: 'Confirm',
     confirmDelete: 'Are you sure you want to delete this item?',
     noData: 'No data available',
-    noItems: 'No items to display'
+    noItems: 'No items to display',
+    success: 'Success',
+    errorOccurred: 'An error occurred. Please try again.'
   },
   currencies: {
     COP: 'Colombian Pesos',
