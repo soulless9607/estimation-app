@@ -1,11 +1,17 @@
 <template>
   <div class="language-selector">
-    <b-dropdown id="language-dropdown" right :text="currentLanguageLabel">
+    <b-dropdown id="language-dropdown" right>
+      <template #button-content>
+        <i class="fas fa-globe me-1"></i>
+        {{ currentLanguageLabel }}
+      </template>
       <b-dropdown-item @click="changeLanguage('es')">
-        <span :class="{ 'font-weight-bold': currentLanguage === 'es' }">Español</span>
+        <i class="fas fa-flag me-2"></i>
+        <span :class="{ 'fw-bold': currentLanguage === 'es' }">Español</span>
       </b-dropdown-item>
       <b-dropdown-item @click="changeLanguage('en')">
-        <span :class="{ 'font-weight-bold': currentLanguage === 'en' }">English</span>
+        <i class="fas fa-flag me-2"></i>
+        <span :class="{ 'fw-bold': currentLanguage === 'en' }">English</span>
       </b-dropdown-item>
     </b-dropdown>
   </div>

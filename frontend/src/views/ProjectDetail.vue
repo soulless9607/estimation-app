@@ -4,12 +4,12 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1>{{ project?.name }}</h1>
       <div>
-        <b-button variant="outline-secondary" class="mr-2" @click="$router.back()">
-          <b-icon icon="arrow-left" class="mr-1"></b-icon>
+        <b-button variant="outline-secondary" class="me-2" @click="$router.back()">
+          <i class="fas fa-arrow-left me-1"></i>
           {{ $t('project.back') }}
         </b-button>
         <b-button variant="primary" :to="'/projects/' + id + '/edit'">
-          <b-icon icon="pencil" class="mr-1"></b-icon>
+          <i class="fas fa-pencil-alt me-1"></i>
           {{ $t('projects.edit') }}
         </b-button>
       </div>
@@ -73,7 +73,7 @@
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                   <b-button variant="success" @click="showAddItemModal = true">
-                    <b-icon icon="plus" class="mr-1"></b-icon>
+                    <i class="fas fa-plus me-1"></i>
                     {{ $t('project.addItem') }}
                   </b-button>
                 </div>
@@ -87,7 +87,7 @@
                   ></b-form-input>
                   <b-input-group-append>
                     <b-button variant="outline-secondary" @click="searchQuery = ''">
-                      <b-icon icon="x"></b-icon>
+                      <i class="fas fa-times"></i>
                     </b-button>
                   </b-input-group-append>
                 </b-input-group>
@@ -234,16 +234,17 @@
                         size="sm"
                         @click="saveItem"
                         :disabled="!isFormValid"
-                        class="mr-1"
+                        class="me-1 action-button"
                       >
-                        <b-icon icon="check"></b-icon>
+                        <i class="fas fa-check action-icon"></i>
                       </b-button>
                       <b-button 
                         variant="secondary" 
                         size="sm"
                         @click="cancelEditing"
+                        class="action-button"
                       >
-                        <b-icon icon="x"></b-icon>
+                        <i class="fas fa-times action-icon"></i>
                       </b-button>
                     </template>
                     <template v-else>
@@ -251,16 +252,17 @@
                         variant="outline-secondary" 
                         size="sm"
                         @click="startEditing(item)"
-                        class="mr-1"
+                        class="me-1 action-button"
                       >
-                        <b-icon icon="pencil"></b-icon>
+                        <i class="fas fa-pencil-alt action-icon"></i>
                       </b-button>
                       <b-button 
                         variant="outline-danger" 
                         size="sm"
                         @click="confirmDeleteItem(item)"
+                        class="action-button"
                       >
-                        <b-icon icon="trash"></b-icon>
+                        <i class="fas fa-trash-alt action-icon"></i>
                       </b-button>
                     </template>
                   </div>
@@ -838,6 +840,30 @@ export default defineComponent({
   
   .item-actions {
     white-space: nowrap;
+    display: flex;
+    
+    .action-button {
+      padding: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      width: 32px;
+      height: 32px;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+      }
+      
+      .action-icon {
+        transition: all 0.2s ease;
+      }
+      
+      &:hover .action-icon {
+        transform: scale(1.15);
+      }
+    }
   }
 }
 </style>

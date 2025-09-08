@@ -50,7 +50,9 @@
             <b-button
               variant="outline-secondary"
               @click="$router.back()"
+              class="d-flex align-items-center"
             >
+              <i class="fas fa-arrow-left me-2"></i>
               {{ $t('project.cancel') }}
             </b-button>
             
@@ -58,7 +60,9 @@
               type="submit"
               variant="primary"
               :disabled="!isFormValid"
+              class="d-flex align-items-center"
             >
+              <i class="fas" :class="isEditing ? 'fa-save me-2' : 'fa-plus-circle me-2'"></i>
               {{ isEditing ? $t('project.save') : $t('projects.create') }}
             </b-button>
           </div>

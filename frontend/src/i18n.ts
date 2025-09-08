@@ -26,6 +26,7 @@ const es = {
     create: 'Crear Proyecto',
     noProjects: 'No hay proyectos creados',
     search: 'Buscar proyectos...',
+    refresh: 'Actualizar',
     createSuccess: 'Proyecto {name} creado exitosamente',
     updateSuccess: 'Proyecto {name} actualizado exitosamente',
     deleteSuccess: 'Proyecto {name} eliminado exitosamente'
@@ -119,6 +120,7 @@ const en = {
     edit: 'Edit',
     delete: 'Delete',
     search: 'Search projects...',
+    refresh: 'Refresh',
     view: 'View',
     create: 'Create Project',
     noProjects: 'No projects created',

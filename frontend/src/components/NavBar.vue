@@ -16,10 +16,16 @@
           <div class="d-none d-md-flex primary-nav">
             <!-- Force links to be direct without any separators -->
             <div class="nav-item">
-              <router-link to="/" class="nav-link" active-class="active">{{ $t('nav.projects') }}</router-link>
+              <router-link to="/" class="nav-link" active-class="active">
+                <i class="fas fa-clipboard-list me-1"></i>
+                {{ $t('nav.projects') }}
+              </router-link>
             </div>
             <div class="nav-item">
-              <router-link to="/projects/new" class="nav-link" active-class="active">{{ $t('nav.newProject') }}</router-link>
+              <router-link to="/projects/new" class="nav-link" active-class="active">
+                <i class="fas fa-plus-circle me-1"></i>
+                {{ $t('nav.newProject') }}
+              </router-link>
             </div>
           </div>
         </div>
@@ -31,11 +37,17 @@
       
       <!-- Mobile toggle and menu -->
       <div class="d-md-none mobile-menu">
-        <b-navbar-toggle target="nav-collapse-mobile"></b-navbar-toggle>
+        <b-navbar-toggle target="nav-collapse-mobile">
+          <i class="fas fa-bars"></i>
+        </b-navbar-toggle>
         <b-collapse id="nav-collapse-mobile" is-nav>
           <b-navbar-nav>
-            <b-nav-item to="/" class="mb-2">{{ $t('nav.projects') }}</b-nav-item>
+            <b-nav-item to="/" class="mb-2">
+              <i class="fas fa-clipboard-list me-2"></i>
+              {{ $t('nav.projects') }}
+            </b-nav-item>
             <b-nav-item to="/projects/new" class="mb-2">
+              <i class="fas fa-plus-circle me-2"></i>
               {{ $t('nav.newProject') }}
             </b-nav-item>
             <language-selector class="mt-3" />

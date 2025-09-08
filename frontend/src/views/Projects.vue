@@ -14,12 +14,18 @@
           @click="fetchData" 
           :disabled="loading"
           title="Refresh data"
+          class="d-flex align-items-center action-button"
         >
-          <b-icon icon="arrow-clockwise" :animation="loading ? 'spin' : ''"></b-icon>
+          <i class="fas fa-sync-alt action-icon" :class="{ 'fa-spin': loading }"></i>
         </b-button>
       </div>
-      <b-button variant="primary" to="/projects/new">
-        <b-icon icon="plus-circle" class="mr-1"></b-icon>
+      <b-button variant="primary" to="/projects/new" class="d-flex align-items-center">
+        <b-icon 
+          icon="plus-circle-fill" 
+          font-scale="1.2" 
+          class="mr-1"
+          aria-label="Create"
+        ></b-icon>
         {{ $t('projects.create') }}
       </b-button>
     </div>
@@ -35,11 +41,6 @@
                 :placeholder="$t('projects.search')"
                 debounce="300"
               ></b-form-input>
-              <b-input-group-append>
-                <b-button variant="outline-secondary" @click="searchQuery = ''">
-                  <b-icon icon="x"></b-icon>
-                </b-button>
-              </b-input-group-append>
             </b-input-group>
           </b-col>
           <b-col md="3">
@@ -93,28 +94,29 @@
                 <b-button
                   variant="outline-primary"
                   size="sm"
-                  class="mr-2"
+                  class="mr-2 action-button"
                   @click="viewProject(item)"
                   :title="$t('projects.view')"
                 >
-                  <b-icon icon="eye"></b-icon>
+                  <i class="fas fa-eye action-icon"></i>
                 </b-button>
                 <b-button
                   variant="outline-secondary"
                   size="sm"
-                  class="mr-2"
+                  class="mr-2 action-button"
                   @click="editProject(item)"
                   :title="$t('projects.edit')"
                 >
-                  <b-icon icon="pencil"></b-icon>
+                  <i class="fas fa-pencil-alt action-icon"></i>
                 </b-button>
                 <b-button
                   variant="outline-danger"
                   size="sm"
+                  class="action-button"
                   @click="confirmDelete(item)"
                   :title="$t('projects.delete')"
                 >
-                  <b-icon icon="trash"></b-icon>
+                  <i class="fas fa-trash-alt action-icon"></i>
                 </b-button>
               </div>
             </template>
@@ -405,6 +407,29 @@ export default defineComponent({
 .projects {
   .table-actions {
     white-space: nowrap;
+  }
+  
+  .action-button {
+    padding: 0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    width: 32px;
+    height: 32px;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+    
+    .action-icon {
+      transition: all 0.2s ease;
+    }
+    
+    &:hover .action-icon {
+      transform: scale(1.15);
+    }
   }
 }
 </style>
