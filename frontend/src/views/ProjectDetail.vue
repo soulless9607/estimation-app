@@ -145,6 +145,8 @@
                     v-model="editingItem.category"
                     :options="categoryOptions"
                     size="sm"
+                    @blur="validateField('category')"
+                    :state="validationState.category"
                   ></b-form-select>
                   <div v-else>{{ $t(`categories.${item.category?.toLowerCase()}`) }}</div>
                 </template>
@@ -157,6 +159,7 @@
                     min="0"
                     step="1"
                     size="sm"
+                    @input="validateField('quantity')"
                     @blur="validateField('quantity')"
                     :state="validationState.quantity"
                   ></b-form-input>
@@ -171,6 +174,7 @@
                     min="0"
                     step="1000"
                     size="sm"
+                    @input="validateField('unit_cost')"
                     @blur="validateField('unit_cost')"
                     :state="validationState.unit_cost"
                   ></b-form-input>
@@ -186,6 +190,7 @@
                     max="100"
                     step="0.1"
                     size="sm"
+                    @input="validateField('tax_rate')"
                     @blur="validateField('tax_rate')"
                     :state="validationState.tax_rate"
                   ></b-form-input>
@@ -201,6 +206,7 @@
                     max="100"
                     step="0.1"
                     size="sm"
+                    @input="validateField('margin')"
                     @blur="validateField('margin')"
                     :state="validationState.margin"
                   ></b-form-input>
@@ -216,6 +222,7 @@
                     max="100"
                     step="0.1"
                     size="sm"
+                    @input="validateField('contingency')"
                     @blur="validateField('contingency')"
                     :state="validationState.contingency"
                   ></b-form-input>
@@ -235,6 +242,7 @@
                         @click="saveItem"
                         :disabled="!isFormValid"
                         class="me-1 action-button"
+                        title="Save changes"
                       >
                         <i class="fas fa-check action-icon"></i>
                       </b-button>
@@ -243,6 +251,7 @@
                         size="sm"
                         @click="cancelEditing"
                         class="action-button"
+                        title="Cancel editing"
                       >
                         <i class="fas fa-times action-icon"></i>
                       </b-button>
@@ -253,6 +262,7 @@
                         size="sm"
                         @click="startEditing(item)"
                         class="me-1 action-button"
+                        title="Edit item"
                       >
                         <i class="fas fa-pencil-alt action-icon"></i>
                       </b-button>
@@ -261,6 +271,7 @@
                         size="sm"
                         @click="confirmDeleteItem(item)"
                         class="action-button"
+                        title="Delete item"
                       >
                         <i class="fas fa-trash-alt action-icon"></i>
                       </b-button>
@@ -532,13 +543,37 @@ export default defineComponent({
     
     // Calculate line total for an item
     const calculateLineTotal = (item: EstimateItem) => {
-      const subtotal = item.quantity * item.unit_cost
-      const tax = subtotal * (item.tax_rate / 100)
-      const margin = subtotal * (item.margin / 100)
-      const contingency = subtotal * (item.contingency / 100)
-      const total = subtotal + tax + margin + contingency
+      // Make sure we use numbers for all calculations
+      const quantity = Number(item.quantity);
+      const unitCost = Number(item.unit_cost);
+      const taxRate = Number(item.tax_rate);
+      const marginRate = Number(item.margin);
+      const contingencyRate = Number(item.contingency);
       
-      return formatCurrency(total)
+      // Calculate components
+      const subtotal = quantity * unitCost;
+      const tax = subtotal * (taxRate / 100);
+      const margin = subtotal * (marginRate / 100);
+      const contingency = subtotal * (contingencyRate / 100);
+      const total = subtotal + tax + margin + contingency;
+      
+      return formatCurrency(total);
+    }
+    
+    // Calculate raw line total (number) for internal use
+    const calculateRawLineTotal = (item: EstimateItem): number => {
+      const quantity = Number(item.quantity);
+      const unitCost = Number(item.unit_cost);
+      const taxRate = Number(item.tax_rate);
+      const marginRate = Number(item.margin);
+      const contingencyRate = Number(item.contingency);
+      
+      const subtotal = quantity * unitCost;
+      const tax = subtotal * (taxRate / 100);
+      const margin = subtotal * (marginRate / 100);
+      const contingency = subtotal * (contingencyRate / 100);
+      
+      return subtotal + tax + margin + contingency;
     }
     
     // Format currency based on project currency
@@ -576,32 +611,44 @@ export default defineComponent({
       unit_cost: null as boolean | null,
       tax_rate: null as boolean | null,
       margin: null as boolean | null,
-      contingency: null as boolean | null
+      contingency: null as boolean | null,
+      category: null as boolean | null
     })
     
     const isFormValid = computed(() => {
+      // Determine which item we're validating (new or editing)
+      const item = editingItemId.value ? editingItem : newItem;
+      
       return validationState.description !== false && 
              validationState.quantity !== false &&
              validationState.unit_cost !== false &&
              validationState.tax_rate !== false &&
              validationState.margin !== false &&
              validationState.contingency !== false &&
-             newItem.description !== ''
+             validationState.category !== false &&
+             item.description.trim() !== ''
     })
     
     const validateField = (field: string) => {
+      // Check if we're validating a field for the new item or the editing item
+      const isEditing = editingItemId.value !== null;
+      const item = isEditing ? editingItem : newItem;
+      
       if (field === 'description') {
-        validationState.description = newItem.description.trim() !== ''
+        validationState.description = item.description.trim() !== ''
       } else if (field === 'quantity') {
-        validationState.quantity = !isNaN(Number(newItem.quantity)) && Number(newItem.quantity) >= 0
+        validationState.quantity = !isNaN(Number(item.quantity)) && Number(item.quantity) >= 0
       } else if (field === 'unit_cost') {
-        validationState.unit_cost = !isNaN(Number(newItem.unit_cost)) && Number(newItem.unit_cost) >= 0
+        validationState.unit_cost = !isNaN(Number(item.unit_cost)) && Number(item.unit_cost) >= 0
       } else if (field === 'tax_rate') {
-        validationState.tax_rate = !isNaN(Number(newItem.tax_rate)) && Number(newItem.tax_rate) >= 0 && Number(newItem.tax_rate) <= 100
+        validationState.tax_rate = !isNaN(Number(item.tax_rate)) && Number(item.tax_rate) >= 0 && Number(item.tax_rate) <= 100
       } else if (field === 'margin') {
-        validationState.margin = !isNaN(Number(newItem.margin)) && Number(newItem.margin) >= 0 && Number(newItem.margin) <= 100
+        validationState.margin = !isNaN(Number(item.margin)) && Number(item.margin) >= 0 && Number(item.margin) <= 100
       } else if (field === 'contingency') {
-        validationState.contingency = !isNaN(Number(newItem.contingency)) && Number(newItem.contingency) >= 0 && Number(newItem.contingency) <= 100
+        validationState.contingency = !isNaN(Number(item.contingency)) && Number(item.contingency) >= 0 && Number(item.contingency) <= 100
+      } else if (field === 'category') {
+        // Validate that category is one of the allowed categories
+        validationState.category = CATEGORIES.includes(item.category as any)
       }
     }
     
@@ -614,6 +661,7 @@ export default defineComponent({
       newItem.margin = 10
       newItem.contingency = 5
       
+      // Reset all validation states
       Object.keys(validationState).forEach(key => {
         validationState[key as keyof typeof validationState] = null
       })
@@ -690,12 +738,32 @@ export default defineComponent({
     const startEditing = (item: EstimateItem) => {
       editingItemId.value = item.id
       
-      // Copy all values
-      Object.keys(item).forEach(key => {
-        if (key in editingItem) {
-          (editingItem as any)[key] = item[key as keyof EstimateItem]
-        }
-      })
+      // Make a deep copy of the item to avoid reference issues
+      editingItem.id = item.id;
+      editingItem.project_id = item.project_id;
+      editingItem.description = item.description;
+      editingItem.category = item.category || '';
+      editingItem.quantity = Number(item.quantity);
+      editingItem.unit_cost = Number(item.unit_cost);
+      editingItem.tax_rate = Number(item.tax_rate);
+      editingItem.margin = Number(item.margin);
+      editingItem.contingency = Number(item.contingency);
+      
+      // Reset validation states when starting edit
+      Object.keys(validationState).forEach(key => {
+        validationState[key as keyof typeof validationState] = null;
+      });
+      
+      // Force validate all fields once loaded
+      validateField('description');
+      validateField('category');
+      validateField('quantity');
+      validateField('unit_cost');
+      validateField('tax_rate');
+      validateField('margin');
+      validateField('contingency');
+      
+      console.log('Started editing item:', editingItem);
     }
     
     const cancelEditing = () => {
@@ -707,36 +775,76 @@ export default defineComponent({
     
     const saveItem = async () => {
       try {
-        // Validate all fields first
-        validateField('description')
-        validateField('quantity')
-        validateField('unit_cost')
-        validateField('tax_rate')
-        validateField('margin')
-        validateField('contingency')
+        // Convert all numeric values to ensure they are proper numbers
+        const quantity = Number(editingItem.quantity);
+        const unit_cost = Number(editingItem.unit_cost);
+        const tax_rate = Number(editingItem.tax_rate);
+        const margin = Number(editingItem.margin);
+        const contingency = Number(editingItem.contingency);
         
-        if (!isFormValid.value) return
+        // Force validation for all fields
+        validateField('description');
+        validateField('quantity');
+        validateField('unit_cost');
+        validateField('tax_rate');
+        validateField('margin');
+        validateField('contingency');
+        validateField('category');
         
-        await updateItemMutation({
+        if (!isFormValid.value) {
+          console.log('Form validation failed', validationState);
+          return;
+        }
+        
+        // Create a clean item object with correctly typed values
+        const updatedItem = {
+          description: editingItem.description,
+          category: editingItem.category,
+          quantity: quantity,
+          unit_cost: unit_cost,
+          tax_rate: tax_rate,
+          margin: margin,
+          contingency: contingency
+        };
+        
+        console.log('Saving item:', updatedItem);
+        
+        // Send mutation to Hasura with properly formatted data
+        const result = await updateItemMutation({
           id: editingItem.id,
-          changes: {
-            description: editingItem.description,
-            category: editingItem.category,
-            quantity: Number(editingItem.quantity),
-            unit_cost: Number(editingItem.unit_cost),
-            tax_rate: Number(editingItem.tax_rate),
-            margin: Number(editingItem.margin),
-            contingency: Number(editingItem.contingency)
-          }
-        })
+          changes: updatedItem
+        });
+        
+        console.log('Mutation result:', result);
+        
+        // Update the item in the local store immediately for better UX
+        if (project.value && Array.isArray(project.value.estimate_items)) {
+          const updatedItems = project.value.estimate_items.map((item: EstimateItem) => {
+            if (item.id === editingItem.id) {
+              // Create a new item object with all original properties plus updates
+              return { 
+                ...item, 
+                ...updatedItem
+              };
+            }
+            return item;
+          });
+          
+          // Update the current project with the modified items array
+          store.commit('SET_CURRENT_PROJECT', {
+            ...project.value,
+            estimate_items: updatedItems
+          });
+        }
         
         // Reset editing state
-        editingItemId.value = null
+        editingItemId.value = null;
         
-        // Refresh data
-        await refetchData()
+        // Refresh data from server to ensure consistency
+        await refetchData();
       } catch (error) {
-        store.dispatch('handleError', error)
+        console.error('Error updating item:', error);
+        store.dispatch('handleError', error);
       }
     }
     
@@ -772,20 +880,30 @@ export default defineComponent({
     // -------- Refetch Data --------
     const refetchData = async () => {
       try {
-        // Refetch project data and totals by refetching the queries
-        // Note: In Vue Apollo 4, we need to check if refetch exists before calling it
+        console.log('Refetching data from server...');
+        
+        // Use the Apollo Client refetch methods to get fresh data
+        const { refetch: refetchProject } = useQuery(
+          GET_PROJECT_BY_ID,
+          { id: props.id },
+          { fetchPolicy: 'network-only', enabled: false }
+        );
+        
+        const { refetch: refetchTotals } = useQuery(
+          GET_PROJECT_TOTALS,
+          {},
+          { fetchPolicy: 'network-only', enabled: false }
+        );
+        
+        // Execute both refetches in parallel
         await Promise.all([
-          // @ts-ignore - Workaround for TypeScript error with Apollo types
-          projectResult.value && typeof projectResult.value.refetch === 'function' 
-            ? projectResult.value.refetch() 
-            : Promise.resolve(),
-          // @ts-ignore - Workaround for TypeScript error with Apollo types
-          totalsResult.value && typeof totalsResult.value.refetch === 'function'
-            ? totalsResult.value.refetch()
-            : Promise.resolve()
-        ])
+          refetchProject(),
+          refetchTotals()
+        ]);
+        
+        console.log('Data successfully refetched');
       } catch (error) {
-        console.error('Error refetching data:', error)
+        console.error('Error refetching data:', error);
       }
     }
     
@@ -801,6 +919,7 @@ export default defineComponent({
       categories,
       categoryOptions,
       calculateLineTotal,
+      calculateRawLineTotal,
       formatCurrency,
       formatPercent,
       

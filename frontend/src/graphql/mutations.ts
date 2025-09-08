@@ -55,6 +55,13 @@ export const UPDATE_ESTIMATE_ITEM = gql`
   mutation UpdateEstimateItem($id: uuid!, $changes: estimate_items_set_input!) {
     update_estimate_items_by_pk(pk_columns: {id: $id}, _set: $changes) {
       id
+      description
+      category
+      quantity
+      unit_cost
+      tax_rate
+      margin
+      contingency
       updated_at
     }
   }
