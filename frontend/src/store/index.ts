@@ -9,8 +9,8 @@ import type {
   ItemFilters 
 } from '@/types'
 
-// Estado principal
-interface RootState {
+// Define root state interface
+export interface RootState {
   app: AppState
   projects: {
     list: Project[]
@@ -28,7 +28,7 @@ interface RootState {
   }
 }
 
-export default createStore<RootState>({
+const store = createStore<RootState>({
   state: {
     app: {
       loading: false,
@@ -311,3 +311,10 @@ export default createStore<RootState>({
     // Aquí podríamos añadir módulos específicos si la aplicación crece
   }
 })
+
+// Define a function to access the store in components
+export function useStore() {
+  return store
+}
+
+export default store

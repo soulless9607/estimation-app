@@ -142,7 +142,7 @@
 
 <script lang="ts">
 import { defineComponent, ref, computed, onMounted, watch } from 'vue'
-import { useStore } from 'vuex'
+import { useStore } from '@/store'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Project, ProjectTotal, Currency } from '@/types'

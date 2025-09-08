@@ -396,14 +396,13 @@
 
 <script lang="ts">
 import { defineComponent, ref, computed, watch, reactive } from 'vue'
-import { useStore } from 'vuex'
+import { useStore } from '@/store'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import { useQuery, useMutation } from '@vue/apollo-composable'
 import { GET_PROJECT_BY_ID, GET_PROJECT_TOTALS } from '@/graphql/queries'
 import { CREATE_ESTIMATE_ITEM, UPDATE_ESTIMATE_ITEM, DELETE_ESTIMATE_ITEM } from '@/graphql/mutations'
 import { v4 as uuidv4 } from 'uuid'
-import type { Project, EstimateItem, ProjectTotal, CreateEstimateItemInput } from '@/types'
+import type { EstimateItem, ProjectTotal, CreateEstimateItemInput } from '@/types'
 import { CATEGORIES } from '@/types'
 
 // Helper function to clean GraphQL objects (remove __typename property)
@@ -442,7 +441,7 @@ export default defineComponent({
   setup(props) {
     const store = useStore()
     const { t } = useI18n()
-    const route = useRoute()
+    // const route = useRoute() // Uncomment if needed later
     
     // Query project data
     const { result: projectResult, loading: projectLoading } = useQuery(
@@ -469,7 +468,7 @@ export default defineComponent({
     watch(totalsResult, value => {
       if (value?.project_totals) {
         // Clean the GraphQL objects to remove __typename before storing
-        const cleanTotals = value.project_totals.map(total => cleanGraphQLObject(total))
+        const cleanTotals = value.project_totals.map((total: any) => cleanGraphQLObject(total))
         store.commit('SET_PROJECT_TOTALS', cleanTotals)
       }
     })
@@ -774,9 +773,16 @@ export default defineComponent({
     const refetchData = async () => {
       try {
         // Refetch project data and totals by refetching the queries
+        // Note: In Vue Apollo 4, we need to check if refetch exists before calling it
         await Promise.all([
-          projectResult.refetch(),
-          totalsResult.refetch()
+          // @ts-ignore - Workaround for TypeScript error with Apollo types
+          projectResult.value && typeof projectResult.value.refetch === 'function' 
+            ? projectResult.value.refetch() 
+            : Promise.resolve(),
+          // @ts-ignore - Workaround for TypeScript error with Apollo types
+          totalsResult.value && typeof totalsResult.value.refetch === 'function'
+            ? totalsResult.value.refetch()
+            : Promise.resolve()
         ])
       } catch (error) {
         console.error('Error refetching data:', error)

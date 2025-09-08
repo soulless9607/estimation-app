@@ -75,7 +75,7 @@
 <script lang="ts">
 import { defineComponent, computed, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
+import { useStore } from '@/store'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery } from '@vue/apollo-composable'
 import { GET_PROJECT_BY_ID } from '@/graphql/queries'
@@ -224,7 +224,7 @@ export default defineComponent({
             }
           })
           
-          if (result.data?.update_projects_by_pk) {
+          if (result?.data?.update_projects_by_pk) {
             // Update store
             store.commit('UPDATE_PROJECT', result.data.update_projects_by_pk)
             
@@ -247,7 +247,7 @@ export default defineComponent({
             }
           })
           
-          if (result.data?.insert_projects_one) {
+          if (result?.data?.insert_projects_one) {
             // Add to store
             store.commit('ADD_PROJECT', result.data.insert_projects_one)
             
